@@ -114,10 +114,6 @@ in {
       ripgrep
       rsync
       yq-go
-      fish
-      kitty
-      starship
-      eza
       matugen
       wireplumber
       pulseaudio
@@ -148,6 +144,13 @@ in {
       adw-gtk3
       bibata-cursors
     ]);
+
+  apps = with pkgs; [
+    fish
+    kitty
+    starship
+    eza
+  ];
 
   env = {
     NIXPKGS_QT6_QML_IMPORT_PATH = lib.concatStringsSep ":" qmlDirs;

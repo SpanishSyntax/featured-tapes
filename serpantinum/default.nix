@@ -153,7 +153,6 @@ in {
       wl-clipboard
       cliphist
       jq
-      kitty
       grim
       satty
       wireplumber
@@ -169,6 +168,10 @@ in {
       kdePackages.qt6ct
       jetbrains-mono
     ]);
+
+  apps = with pkgs; [
+    kitty
+  ];
 
   env = {
     NIXPKGS_QT6_QML_IMPORT_PATH = lib.concatStringsSep ":" qmlDirs;

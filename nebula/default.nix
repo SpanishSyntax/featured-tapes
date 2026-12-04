@@ -77,7 +77,6 @@ in {
     ++ [m3shapes]
     ++ (with pkgs; [
       matugen
-      ghostty
       wl-clipboard
       cliphist
       fuzzel
@@ -98,7 +97,6 @@ in {
       networkmanager
       pciutils
       xdg-utils
-      fastfetch
       dbus
       mate-polkit
       material-symbols
@@ -108,6 +106,11 @@ in {
       qt6.qtdeclarative
       qt6.qtshadertools
     ]);
+
+  apps = with pkgs; [
+    ghostty
+    fastfetch
+  ];
 
   env = {
     NIXPKGS_QT6_QML_IMPORT_PATH = lib.concatStringsSep ":" qmlDirs;

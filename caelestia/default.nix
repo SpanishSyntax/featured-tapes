@@ -49,13 +49,6 @@ in {
     brightnessctl
     cava
     swappy
-    fish
-    foot
-    btop
-    fastfetch
-    micro
-    starship
-    thunar
     wireplumber
     libnotify
     gammastep
@@ -65,7 +58,6 @@ in {
     geoclue2
     glib
     trash-cli
-    pwvucontrol
     qtengine
     cliphist
     wl-clipboard
@@ -77,6 +69,17 @@ in {
     rubik
     nerd-fonts.caskaydia-cove
     nerd-fonts.jetbrains-mono
+  ];
+
+  apps = with pkgs; [
+    fish
+    foot
+    btop
+    fastfetch
+    micro
+    starship
+    thunar
+    pwvucontrol
   ];
 
   env = {};

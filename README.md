@@ -53,6 +53,10 @@ Add `featured-tapes` to your flake inputs and enable the rices you want:
   programs.featured-tapes = {
     enable = true;
     tapes = [ "caelestia" "nebula" "noctalia-libre" ];
+    # Optional: set to false if you manage your own terminal/shell/editor (skips foot, ghostty, fish, helix, micro, etc.)
+    # installApps = false;
+    # Optional: exclude specific packages by pname (also useful to avoid buildEnv collisions)
+    # excludePackages = [ "foot" "fish" ];
     # Optional: install under custom folder names in ~/.tapes/ (equivalent to `tapes install --name`)
     # rename = { nebula = "nebula-nix"; };
   };

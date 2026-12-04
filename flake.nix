@@ -83,6 +83,7 @@
 
     ricePackages = pkgs: r:
       r.packages
+      ++ (r.apps or [])
       ++ nixpkgs.lib.optional (r.needsQuickshell or false) (
         mkWrappedQuickshell pkgs (r.qmlDirs or []) (r.pluginDirs or [])
       );
@@ -100,6 +101,16 @@
       anyQuickshell = lib.any (r: r.needsQuickshell or false) selected;
       allQmlDirs = lib.concatMap (r: r.qmlDirs or []) selected;
       allPluginDirs = lib.concatMap (r: r.pluginDirs or []) selected;
+
+      rawPackages =
+        (lib.concatMap (r: r.packages ++ lib.optionals cfg.installApps (r.apps or [])) selected)
+        ++ lib.optional anyQuickshell (mkWrappedQuickshell pkgs allQmlDirs allPluginDirs);
+
+      isExcluded = pkg: let
+        pname = pkg.pname or (lib.getName pkg);
+        name = pkg.name or pname;
+      in
+        builtins.elem pname cfg.excludePackages || builtins.elem name cfg.excludePackages;
     in {
       options.programs.featured-tapes = {
         enable = lib.mkEnableOption "Declarative featured tapes and their Nix runtime dependencies";
@@ -109,6 +120,28 @@
           default = defaultEnabled;
           example = ["caelestia" "nebula" "noctalia-libre"];
           description = "Featured tapes to seed into `~/.tapes/<name>` along with their Nix runtime packages.";
+        };
+
+        installApps = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = ''
+            Whether to install each rice's bundled user-facing apps (terminals, shells, editors,
+            file managers such as `foot`, `kitty`, `ghostty`, `fish`, `helix`, `micro`).
+            Defaults to `true` for a hermetic out-of-the-box experience; set to `false` if you
+            manage your own terminal/shell/editor stack and only want core shell/bar/font runtime deps.
+          '';
+        };
+
+        excludePackages = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [];
+          example = ["foot" "fish" "ghostty"];
+          description = ''
+            List of package `pname`s (or `name`s) to omit from `home.packages`. Useful for
+            dropping individual bundled packages or avoiding `buildEnv` collisions with your own
+            wrapped packages.
+          '';
         };
 
         rename = lib.mkOption {
@@ -127,9 +160,7 @@
       };
 
       config = lib.mkIf (cfg.enable && cfg.tapes != []) {
-        home.packages =
-          (lib.concatMap (r: r.packages) selected)
-          ++ lib.optional anyQuickshell (mkWrappedQuickshell pkgs allQmlDirs allPluginDirs);
+        home.packages = builtins.filter (p: !isExcluded p) rawPackages;
 
         home.sessionVariables =
           lib.zipAttrsWith (

@@ -26,9 +26,6 @@ in {
   packages = with pkgs; [
     (pkgs.noctalia or pkgs.noctalia-shell)
     mangowc
-    foot
-    btop
-    helix
     cliphist
     pamixer
     hyprshot
@@ -38,6 +35,12 @@ in {
     hyprpicker
     maple-mono.NF
     monocraft
+  ];
+
+  apps = with pkgs; [
+    foot
+    btop
+    helix
   ];
 
   env = {};

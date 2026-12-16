@@ -2,10 +2,23 @@
   pkgs,
   lib,
   inputs,
+  mkTapeToml,
   ...
 }: let
   qmlPrefix = pkgs.qt6.qtbase.qtQmlPrefix;
   pluginPrefix = pkgs.qt6.qtbase.qtPluginPrefix;
+
+  tapeToml = mkTapeToml ./tape.toml {
+    insert = [
+      "hyprctl reload"
+      "pkill -x 'qs|quickshell|[.]quickshell-wra' || true"
+      "qs -c ii -d"
+    ];
+    eject = [
+      "hyprctl reload"
+      "pkill -x 'qs|quickshell|[.]quickshell-wra' || true"
+    ];
+  };
 
   qtModules = [
     pkgs.qt6.qt5compat
@@ -74,10 +87,7 @@ EOF
       sed -i -e 's#killall ydotool qs quickshell#killall ydotool qs quickshell .quickshell-wra#g' "$out/hypr/hyprland/keybinds.lua"
     fi
 
-    sed \
-      -e '/^install =/d' \
-      -e "s#\"pkill -x qs\"#\"pkill -x 'qs|quickshell|[.]quickshell-wra' || true\"#g" \
-      ${./tape.toml} > "$out/tape.toml"
+    cp ${tapeToml} "$out/tape.toml"
   '';
 in {
   name = "end-4";

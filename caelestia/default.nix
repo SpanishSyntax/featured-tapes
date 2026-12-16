@@ -3,12 +3,25 @@
   lib,
   inputs,
   system,
+  mkTapeToml,
   ...
 }: let
   caelestiaShell =
     if inputs.caelestia-shell.packages.${system} ? with-cli
     then inputs.caelestia-shell.packages.${system}.with-cli
     else inputs.caelestia-shell.packages.${system}.default;
+
+  tapeToml = mkTapeToml ./tape.toml {
+    insert = [
+      "hyprctl reload"
+      "pkill -x 'qs|quickshell|[.]quickshell-wra' || true"
+      "caelestia-shell -d"
+    ];
+    eject = [
+      "hyprctl reload"
+      "pkill -x 'qs|quickshell|[.]quickshell-wra' || true"
+    ];
+  };
 
   tape = pkgs.runCommand "featured-tape-caelestia" {} ''
     mkdir -p "$out"
@@ -32,12 +45,7 @@
         "$out/hypr/hyprland/execs.lua"
     fi
 
-    # Strip imperative Arch setup.sh install hook and adapt hooks for wrapped NixOS binaries.
-    sed \
-      -e '/^install =/d' \
-      -e "s#\"pkill -x qs\"#\"pkill -x 'qs|quickshell|[.]quickshell-wra' || true\"#g" \
-      -e 's#"qs -c caelestia -d"#"caelestia-shell -d"#g' \
-      ${./tape.toml} > "$out/tape.toml"
+    cp ${tapeToml} "$out/tape.toml"
   '';
 in {
   name = "caelestia";

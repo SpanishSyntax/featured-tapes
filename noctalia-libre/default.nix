@@ -2,8 +2,19 @@
   pkgs,
   lib,
   inputs,
+  mkTapeToml,
   ...
 }: let
+  tapeToml = mkTapeToml ./tape.toml {
+    insert = [
+      "mmsg -s -d reload_config || hyprctl reload"
+      "pkill -x 'qs|quickshell|[.]quickshell-wra|noctalia' || true"
+      "noctalia -d"
+    ];
+    eject = [
+      "pkill -x noctalia || true"
+    ];
+  };
   tape = pkgs.runCommand "featured-tape-noctalia-libre" {} ''
     mkdir -p "$out"
     for item in btop foot helix hypr mango noctalia; do
@@ -12,12 +23,7 @@
       fi
     done
 
-    sed \
-      -e '/^install =/d' \
-      -e 's#mmsg dispatch reload_config#mmsg -s -d reload_config#g' \
-      -e "s#\"noctalia -d\"#\"pkill -x 'qs|quickshell|[.]quickshell-wra|noctalia' || true\", \"noctalia -d\"#g" \
-      -e 's#"pkill noctalia"#"pkill -x noctalia || true"#g' \
-      ${./tape.toml} > "$out/tape.toml"
+    cp ${tapeToml} "$out/tape.toml"
   '';
 in {
   name = "noctalia-libre";

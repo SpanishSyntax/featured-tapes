@@ -3,12 +3,25 @@
   lib,
   inputs,
   system,
+  mkTapeToml,
   ...
 }: let
   qmlPrefix = pkgs.qt6.qtbase.qtQmlPrefix;
   pluginPrefix = pkgs.qt6.qtbase.qtPluginPrefix;
 
   m3shapes = inputs.m3shapes.packages.${system}.default;
+
+  tapeToml = mkTapeToml ./tape.toml {
+    insert = [
+      "hyprctl reload"
+      "pkill -x 'qs|quickshell|[.]quickshell-wra' || true"
+      "qs -c nebula -d"
+    ];
+    eject = [
+      "hyprctl reload"
+      "pkill -x 'qs|quickshell|[.]quickshell-wra' || true"
+    ];
+  };
 
   qtModules = [
     pkgs.qt6.qtmultimedia
@@ -35,10 +48,7 @@
         "$out/hypr/hyprland/execs.lua"
     fi
 
-    sed \
-      -e '/^install =/d' \
-      -e "s#\"pkill -x qs\"#\"pkill -x 'qs|quickshell|[.]quickshell-wra' || true\"#g" \
-      ${./tape.toml} > "$out/tape.toml"
+    cp ${tapeToml} "$out/tape.toml"
   '';
 in {
   name = "nebula";

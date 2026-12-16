@@ -2,11 +2,20 @@
   pkgs,
   lib,
   inputs,
+  mkTapeToml,
   ...
 }: let
   qmlPrefix = pkgs.qt6.qtbase.qtQmlPrefix;
   pluginPrefix = pkgs.qt6.qtbase.qtPluginPrefix;
   isX86_64 = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
+
+  tapeToml = mkTapeToml ./tape.toml {
+    insert = [
+      "hyprctl reload"
+      "pkill -x 'qs|quickshell|[.]quickshell-wra' || true"
+      "setsid -f serpantinumd start"
+    ];
+  };
 
   qtModules = [
     pkgs.qt6.qtmultimedia
@@ -134,10 +143,7 @@
       cp -r "${inputs.serpantinum-dots}/config/kitty" "$out/kitty"
     fi
 
-    sed \
-      -e '/^install =/d' \
-      -e "s#qs|quickshell#qs|quickshell|[.]quickshell-wra#g" \
-      ${./tape.toml} > "$out/tape.toml"
+    cp ${tapeToml} "$out/tape.toml"
   '';
 in {
   name = "serpantinum";

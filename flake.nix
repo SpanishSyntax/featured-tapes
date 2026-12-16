@@ -53,11 +53,20 @@
       "serpantinum"
     ];
 
+    mkTapeToml = pkgs: path: hookOverrides: let
+      raw = nixpkgs.lib.importTOML path;
+      hooks = builtins.removeAttrs (raw.hooks or {}) ["install"];
+    in
+      (pkgs.formats.toml {}).generate "tape.toml" (
+        raw // {hooks = hooks // hookOverrides;}
+      );
+
     loadRices = system: pkgs:
       nixpkgs.lib.genAttrs riceNames (name:
         import ./${name}/default.nix {
           inherit pkgs inputs system;
           lib = pkgs.lib;
+          mkTapeToml = mkTapeToml pkgs;
         });
 
     mkWrappedQuickshell = pkgs: qmlDirs: pluginDirs: let

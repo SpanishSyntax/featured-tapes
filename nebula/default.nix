@@ -2,40 +2,13 @@
   pkgs,
   lib,
   inputs,
+  system,
   ...
 }: let
   qmlPrefix = pkgs.qt6.qtbase.qtQmlPrefix;
   pluginPrefix = pkgs.qt6.qtbase.qtPluginPrefix;
 
-  m3shapes = pkgs.stdenv.mkDerivation {
-    pname = "m3shapes";
-    version = "1.0.0";
-    src = inputs.m3shapes;
-
-    nativeBuildInputs = [
-      pkgs.cmake
-      pkgs.ninja
-      pkgs.qt6.wrapQtAppsHook
-    ];
-
-    buildInputs = [
-      pkgs.qt6.qtbase
-      pkgs.qt6.qtdeclarative
-      pkgs.qt6.qtshadertools
-    ];
-
-    dontWrapQtApps = true;
-
-    cmakeFlags = [
-      "-DM3SHAPES_BUILD_EXAMPLES=OFF"
-    ];
-
-    meta = {
-      description = "Material 3 Expressive shapes QML plugin for Qt6";
-      homepage = "https://github.com/soramanew/m3shapes";
-      platforms = lib.platforms.linux;
-    };
-  };
+  m3shapes = inputs.m3shapes.packages.${system}.default;
 
   qtModules = [
     pkgs.qt6.qtmultimedia
@@ -43,7 +16,7 @@
   ];
 
   qmlDirs =
-    ["${m3shapes}/lib/qt6/qml"]
+    ["${m3shapes}/${qmlPrefix}"]
     ++ map (p: "${p}/${qmlPrefix}") qtModules;
   pluginDirs = map (p: "${p}/${pluginPrefix}") qtModules;
 

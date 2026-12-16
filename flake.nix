@@ -27,7 +27,7 @@
     };
     m3shapes = {
       url = "github:soramanew/m3shapes";
-      flake = false;
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia-libre-dots = {
       url = "github:futurekismo-oss/noctalia-libre";
